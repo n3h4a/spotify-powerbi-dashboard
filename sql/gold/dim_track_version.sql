@@ -52,7 +52,9 @@ SELECT
     album_type,
     album_total_tracks,
     duration_ms,
-    round(duration_ms / 60000.0, 2)                                    AS duration_minutes,
+    -- exact half-up rounding in integers: rounding the float duration_ms / 60000.0
+    -- depends on the engine (DuckDB 1 gave 3.2 for 3.195 min, DuckDB 2 gives 3.19)
+    CAST((duration_ms * 100 + 30000) // 60000 AS DOUBLE) / 100         AS duration_minutes,
     is_explicit,
     release_date,
     release_date_precision,
